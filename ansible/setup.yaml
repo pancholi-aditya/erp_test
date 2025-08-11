@@ -1,0 +1,42 @@
+---
+- name: Configure ERPNext server
+  hosts: all
+  become: true
+
+  vars:
+    docker_dir: "/opt/frappe_docker"
+
+  tasks:
+    - name: Install required packages
+      apt:
+        name:
+          - git
+          - curl
+          - jq
+          - docker.io
+          - docker-compose
+        state: present
+        update_cache: true
+
+    - name: Add azureuser to docker group
+      user:
+        name: azureuser
+        groups: docker
+        append: yes
+
+    - name: Enable Docker
+      systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Clone frappe_docker
+      git:
+        repo: https://github.com/frappe/frappe_docker.git
+        dest: "{{ docker_dir }}"
+        update: yes
+
+    - name: Start ERPNext stack
+      command: docker-compose -f pwd.yml up -d
+      args:
+        chdir: "{{ docker_dir }}"

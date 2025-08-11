@@ -1,0 +1,1 @@
+subscription_id = "f9faf096-bdc2-4ad0-9bee-58d6ff0f4b25"
